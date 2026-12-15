@@ -255,7 +255,7 @@ useHead({
 .category-pill.active {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #fff;
+  color: var(--bg);
 }
 
 .cat-count {
@@ -335,7 +335,7 @@ useHead({
 /* Articles Grid */
 .blog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
   margin-bottom: 64px;
 }
@@ -443,7 +443,9 @@ useHead({
 }
 
 @media (max-width: 640px) {
-  .blog-grid { grid-template-columns: 1fr; }
+  .blog-grid { grid-template-columns: minmax(0, 1fr); }
+  .blog-card { padding: 20px; overflow-wrap: anywhere; }
+  .blog-card-footer, .blog-card-tags, .blog-card-top { flex-wrap: wrap; gap: 8px; }
   .featured-card { padding: 24px; }
 }
 </style>

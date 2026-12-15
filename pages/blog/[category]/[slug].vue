@@ -264,7 +264,7 @@ useHead({
 
 .article-category-badge:hover {
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--bg);
 }
 
 .article-read-time {
@@ -316,7 +316,7 @@ useHead({
   justify-content: center;
   font-weight: 700;
   font-size: 1rem;
-  color: #fff;
+  color: var(--bg);
   flex-shrink: 0;
 }
 

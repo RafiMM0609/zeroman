@@ -6,7 +6,8 @@
         <span class="logo-zero">{{ textZero }}</span><span class="logo-man">{{ textMan }}</span><span class="logo-cursor" aria-hidden="true"></span>
       </NuxtLink>
       
-      <button 
+      <button class="open-terminal" aria-label="Terminal" title="Terminal" @click="closeMobileMenu(); panel = 'terminal'">&gt;_</button>
+      <button
         class="hamburger-btn" 
         :class="{ 'is-active': isMobileMenuOpen }"
         @click="toggleMobileMenu" 
@@ -58,7 +59,7 @@
             id="lang-btn-id" 
             @click="setLang('id')" 
             title="Bahasa Indonesia"
-          >In</button>
+          >Id</button>
         </div>
         <NuxtLink to="/contact" class="nav-cta" exact-active-class="active" id="nav-contact" @click="closeMobileMenu">
           <span v-html="lang === 'id' ? 'Rekrut Saya &rarr;' : 'Hire Me &rarr;'"></span>
@@ -70,6 +71,7 @@
       </div>
     </div>
   </nav>
+  <RooftopPanel />
 </template>
 
 <script setup>
@@ -78,6 +80,7 @@ import { useLanguage } from '~/composables/useLanguage'
 
 const { lang, setLang } = useLanguage()
 const route = useRoute()
+const panel = useState('rooftop-panel', () => null)
 
 const isMobileMenuOpen = ref(false)
 
@@ -113,41 +116,8 @@ const fullMan = 'man'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const runTypewriter = async () => {
-  if (isAnimating.value) return
-  isAnimating.value = true
-
-  // Clear texts
-  textZero.value = ''
-  textMan.value = ''
-  
-  // Wait a short duration before typing starts
-  await sleep(400)
-  if (!isMounted) return
-
-  // Type "zero"
-  for (let i = 1; i <= fullZero.length; i++) {
-    if (!isMounted) return
-    textZero.value = fullZero.slice(0, i)
-    await sleep(90 + Math.random() * 50)
-  }
-
-  // Brief pause between words
-  await sleep(150)
-  if (!isMounted) return
-
-  // Type "man"
-  for (let i = 1; i <= fullMan.length; i++) {
-    if (!isMounted) return
-    textMan.value = fullMan.slice(0, i)
-    await sleep(90 + Math.random() * 50)
-  }
-
-  isAnimating.value = false
-}
-
 const handleHover = async () => {
-  if (isAnimating.value) return
+  if (isAnimating.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   isAnimating.value = true
 
   // Backspace "man"
@@ -191,7 +161,6 @@ const handleHover = async () => {
 
 onMounted(() => {
   isMounted = true
-  runTypewriter()
 })
 
 onUnmounted(() => {

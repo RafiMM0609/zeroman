@@ -39,7 +39,8 @@ export default defineNuxtConfig({
   },
 
   css: [
-    '~/assets/css/style.css'
+    '~/assets/css/style.css',
+    '~/assets/css/rooftop.css'
   ],
 
   modules: [

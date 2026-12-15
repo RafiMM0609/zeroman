@@ -1,31 +1,19 @@
 <template>
   <div>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-content" style="z-index: 2;">
-        <div 
-          class="hero-chip" 
-          id="hero-chip" 
-          style="margin-bottom: 24px;"
-          data-reveal="focus"
-          ref="heroChip"
-          @mousemove="handleChipMouseMove"
-          @mouseleave="handleChipMouseLeave"
-        >
-          <span>{{ translate(portfolio.hero, 'chip') }}</span>
-        </div>
-        <h1 class="hero-title" id="hero-title" data-reveal="rise" data-reveal-step="1" v-html="translate(portfolio.hero, 'title')"></h1>
-        <p class="hero-desc" id="hero-desc" data-reveal="drift" data-reveal-step="2">
-          {{ translate(portfolio.hero, 'desc') }}
-        </p>
-        <div class="hero-actions" data-reveal="rise" data-reveal-step="3">
-          <NuxtLink to="/contact" class="btn-primary" id="hero-cta-primary">
-            <span>{{ translate(portfolio.hero, 'cta_primary') }}</span>
-          </NuxtLink>
-          <a href="#projects" class="btn-ghost" id="hero-cta-secondary" @click.prevent="scrollTo('#projects')">
-            {{ translate(portfolio.hero, 'cta_secondary') }}
-          </a>
-        </div>
+    <RooftopHero />
+    <section id="projects" class="container featured">
+      <div class="work-heading">
+        <h2>{{ lang === 'id' ? 'Proyek pilihan' : 'Selected work' }}<span>.</span></h2>
+        <NuxtLink to="/portfolio">{{ lang === 'id' ? 'Semua proyek' : 'All projects' }} ↗</NuxtLink>
+      </div>
+      <div class="work-grid">
+        <NuxtLink v-for="item in featured" :key="item.id" :to="'/portfolio/' + item.id">
+          <div class="preview">
+            <img :src="item.images[0]" alt="" loading="lazy" width="600" height="375">
+          </div>
+          <h3>{{ translate(item, 'title') }} <span>↗</span></h3>
+          <p>{{ item.tags[0] }} · {{ item.tags[1] }}</p>
+        </NuxtLink>
       </div>
     </section>
 
@@ -66,49 +54,6 @@
         </span>
       </div>
     </div>
-
-    <!-- Projects Section -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="section-header" data-reveal="rise">
-          <div class="section-eyebrow" id="eyebrow-projects">
-            {{ translate(portfolio.sections, 'selected_work') }}
-          </div>
-          <h2 class="section-title" id="title-projects" v-html="translate(portfolio.sections, 'things_built')"></h2>
-        </div>
-        
-        <div class="projects-list" id="projects-list">
-          <NuxtLink 
-            v-for="(p, i) in (portfolio.projects || [])" 
-            :key="p.id" 
-            :to="`/portfolio/${p.id}`" 
-            class="project-item" 
-            data-reveal="settle"
-            :data-reveal-step="Math.min(i, 5)"
-            role="link" 
-            tabindex="0"
-          >
-            <div class="project-num">{{ p.num }}</div>
-            <div v-if="p.images && p.images.length" class="project-img-preview">
-              <img :src="p.images[0]" :alt="translate(p, 'title')" width="150" height="94" loading="lazy" />
-            </div>
-            <div class="project-info">
-              <h3 class="project-name">{{ translate(p, 'title') }}</h3>
-              <p class="project-desc">{{ translate(p, 'short_desc') }}</p>
-              <div class="project-meta">
-                <div class="project-tags">
-                  <span v-for="t in (p.tags || []).slice(0, 4)" :key="t" class="tag">{{ t }}</span>
-                </div>
-                <span :class="`project-status ${p.status}`">
-                  {{ getStatusLabel(p.status) }}
-                </span>
-              </div>
-            </div>
-            <div class="project-arrow" aria-hidden="true">↗</div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
 
     <!-- Services Section -->
     <section class="section" id="services">
@@ -206,30 +151,13 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useLanguage } from '~/composables/useLanguage'
 import { useScrollReveal } from '~/composables/useScrollReveal'
 import { useCardSpotlight } from '~/composables/useCardSpotlight'
 import portfolioData from '~/public/data/portfolio.json'
 
 const { translate, lang } = useLanguage()
-
-const heroChip = ref(null)
-
-const handleChipMouseMove = (e) => {
-  if (!heroChip.value) return
-  const rect = heroChip.value.getBoundingClientRect()
-  const x = e.clientX - rect.left
-  const y = e.clientY - rect.top
-  heroChip.value.style.setProperty('--mouse-x', `${x}px`)
-  heroChip.value.style.setProperty('--mouse-y', `${y}px`)
-}
-
-const handleChipMouseLeave = () => {
-  if (!heroChip.value) return
-  heroChip.value.style.setProperty('--mouse-x', `-100px`)
-  heroChip.value.style.setProperty('--mouse-y', `-100px`)
-}
 
 // Dynamic SEO Head tags
 const title = computed(() => {
@@ -325,20 +253,27 @@ const tickerItems = computed(() => {
   return [...items, ...items]
 })
 
-const getStatusLabel = (status) => {
-  const statusLabelsEn = { live: 'Live', complete: 'Complete', client: 'Client Work' }
-  const statusLabelsId = { live: 'Live', complete: 'Selesai', client: 'Proyek Klien' }
-  
-  if (lang.value === 'id') {
-    return statusLabelsId[status] || status
-  }
-  return statusLabelsEn[status] || status
-}
-
-const scrollTo = (selector) => {
-  const el = document.querySelector(selector)
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-}
+const featured = ['flower-shop', 'secure-chatbot', 'employee-management']
+  .map(id => portfolio.projects.find(project => project.id === id))
+  .filter(Boolean)
 </script>
+
+<style scoped>
+.featured { padding-block: 60px 80px; scroll-margin-top: var(--nav-h); }
+.work-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+.work-heading h2 { font: 650 clamp(27px, 3vw, 46px)/1.1 var(--font-sans); letter-spacing: -.045em; }
+.work-heading span,.work-heading a,.work-grid span { color: var(--accent-primary); }
+a { text-decoration: none; }
+.work-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.work-grid a { color: var(--text); }
+.preview { overflow: hidden; border-radius: 16px; aspect-ratio: 1.6; background: var(--surface-1); }
+.preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .4s; }
+.work-grid a:hover img { transform: scale(1.05); }
+.work-grid h3 { display: flex; justify-content: space-between; gap: 10px; font: 600 21px/1.3 var(--font-sans); margin: 18px 0 8px; }
+.work-grid p { color: var(--text-subtle); font-size: 15px; }
+@media(max-width: 760px) {
+  .featured { padding: 42px 6vw 56px; }
+  .work-grid { grid-template-columns: 1fr; gap: 32px; }
+  .work-heading a { font-size: 14px; }
+}
+</style>

@@ -1,5 +1,3 @@
-import type { ComputedRef } from 'vue'
-
 /**
  * Shared blog article access.
  *
@@ -126,5 +124,3 @@ export const buildCategoryFacets = (articles: BlogListItem[]) => {
 
   return Array.from(map.values())
 }
-
-export type { ComputedRef }

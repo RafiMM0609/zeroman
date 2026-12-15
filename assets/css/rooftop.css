@@ -1,0 +1,87 @@
+
+@font-face {
+  font-family: 'Outfit Local';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/outfit-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  --bg: #06071b;
+  --bg-alt: #0b0d24;
+  --surface-1: #101228;
+  --surface-2: #161830;
+  --surface-3: #202339;
+  --accent-primary: #ffa263;
+  --text: #faf9ff;
+  --text-muted: #d7d7e6;
+  --text-subtle: #abaec7;
+  --font-sans: 'Outfit Local', sans-serif;
+  --font-serif: var(--font-sans);
+  --surface-inset: #090b20;
+  --fg: var(--text);
+  --fg-dim: var(--text-muted);
+  --fg-muted: var(--text-subtle);
+}
+#main-nav, .nav-menu.is-open { background: #06071bf5; }
+.nav-logo { font: 700 28px var(--font-sans); letter-spacing: -.055em; }
+
+.nav-cta { text-transform: none; letter-spacing: 0; font-size: 15px; }
+@media(min-width: 969px) {
+  .nav-link { font-size: 16px; text-transform: none; letter-spacing: 0; }
+  .nav-center { position: static; transform: none; margin: auto; }
+  .nav-right { margin-left: 0; gap: 14px; }
+}
+@media(min-width: 969px) and (max-width: 1100px) {
+  .nav-center { gap: 16px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body:has(dialog[open]) { overflow: hidden; }
+.nav-logo .logo-zero { color: white; font-weight: 700; }
+.nav-logo .logo-cursor { margin-top: 18px; background: var(--accent-primary); width: 10px; height: 3px; }
+.open-terminal {
+  color: #ffa263; font: 700 16px var(--font-mono); width: 42px; height: 40px;
+  border: 1px solid #555572; border-radius: 10px; background: #111329; cursor: pointer;
+}
+.open-terminal:hover { border-color: #ffa263; color: white; }
+@media(max-width: 968px) {
+  .open-terminal { margin: 0 12px 0 auto; }
+  #main-nav.menu-is-open { background: var(--bg); }
+  .nav-menu.is-open { background: var(--bg); }
+}
+@media(min-width: 969px) and (max-width: 1100px) {
+  #main-nav { padding-inline: 18px; }
+  .nav-logo { min-width: 126px; }
+  .nav-right { gap: 10px; }
+}
+main .section-title, main .article-title, main .contact-info-title {
+  font-weight: 680; letter-spacing: -.04em; text-wrap: balance;
+}
+main .section-header, .about-hook-wrap, .article-header, .project-detail-header {
+  text-shadow: 0 2px 12px #06071b80;
+}
+main .section-eyebrow { color: #ffb17d; }
+main .section-eyebrow::after {
+  max-width: 32px; height: 4px;
+  background: repeating-linear-gradient(90deg,#ffa263 0 4px,transparent 4px 8px);
+}
+main :is(.portfolio-card,.blog-card,.service-card,.service-detail-card,.testimonial-card,.featured-card,.contact-form,.related-card) {
+  background-color: var(--surface-1);
+  border-color: #30324d;
+  border-radius: 16px;
+}
+main :is(.portfolio-card,.blog-card,.related-card):hover {
+  border-color: #f8a46d; box-shadow: 0 8px 0 #1b1838;
+}
+main :is(.portfolio-card-title,.blog-card-title,.featured-title,.service-title,.service-detail-title,.related-card-title) {
+  font-weight: 600; letter-spacing: -.02em;
+}
+main :is(.cta-banner, .article-cta) {
+  background: linear-gradient(90deg,#0d1028 15%,#0d1028dd 60%,#10102370),url('/images/rooftop.webp') right 56% / cover;
+  border-color: #393659;
+}
+main .contact-form :is(input,textarea,select) { background: var(--surface-inset); }
+main #portfolio-filter .filter-tab.active { background: #ffa263; color: var(--bg); }
+main #portfolio-filter .filter-tab.active .filter-count { color: inherit; }
+footer { background: #090a1d; }

@@ -206,8 +206,8 @@ body {
 }
 
 /* Skip content */
-a[href="#main"] {
-  position: absolute;
+.skip-link {
+  position: fixed;
   top: -80px;
   left: 0;
   padding: 12px 24px;
@@ -225,7 +225,8 @@ a[href="#main"] {
   transition: opacity 0.3s;
 }
 
-a[href="#main"]:focus {
+.skip-link:focus {
+  top: 8px;
   opacity: 1;
 }
 

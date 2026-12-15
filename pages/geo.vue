@@ -1,14 +1,7 @@
 <template>
   <div class="geo-page-body">
-    <!-- Background grid & floating orbs -->
-    <div class="bg-grid" aria-hidden="true"></div>
-    <div class="bg-orbs" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-
     <Navbar />
+    <PixelSkyline />
 
     <div class="geo-container">
       <NuxtLink to="/" class="back-link" id="back-link">
@@ -116,6 +109,8 @@ definePageMeta({
   layout: false
 })
 
+const currentLang = ref('en')
+
 // Dynamic SEO Head tags
 const title = computed(() => {
   return currentLang.value === 'id'
@@ -182,7 +177,6 @@ const STRINGS = {
   }
 }
 
-const currentLang = ref('en')
 const isLoading = ref(true)
 const hasError = ref(false)
 
@@ -345,33 +339,6 @@ onMounted(async () => {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-}
-
-/* ── Animated background ── */
-.bg-orbs {
-  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-}
-.orb {
-  position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.12;
-  animation: float 14s ease-in-out infinite;
-}
-.orb-1 { width: 600px; height: 600px; background: var(--accent-primary); top: -200px; left: -200px; animation-duration: 16s; }
-.orb-2 { width: 450px; height: 450px; background: var(--accent-secondary); bottom: -150px; right: -100px; animation-duration: 12s; animation-delay: -5s; }
-.orb-3 { width: 350px; height: 350px; background: var(--accent-deep); top: 40%; left: 50%; transform: translate(-50%, -50%); animation-duration: 18s; animation-delay: -3s; }
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33%       { transform: translate(30px, -20px) scale(1.05); }
-  66%       { transform: translate(-20px, 15px) scale(0.95); }
-}
-
-/* ── Grid lines bg ── */
-.bg-grid {
-  position: fixed; inset: 0; z-index: 0; opacity: 0.03;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px);
-  background-size: 60px 60px;
 }
 
 /* ── Main container ── */

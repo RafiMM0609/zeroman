@@ -3,6 +3,7 @@
     <Navbar />
     
     <div class="page-wrapper">
+      <PixelSkyline />
       <div class="page-404">
         <div class="big-num">{{ error.statusCode || 404 }}</div>
         <div class="page-404-content">
@@ -43,9 +44,11 @@ const handleClearError = () => clearError({ redirect: '/' })
 </script>
 
 <style scoped>
+.page-404 { position: relative; flex-direction: column; padding: 40px 20px; }
+.page-404-content { max-width: 540px; overflow-wrap: anywhere; }
 .error-page-wrapper {
   min-height: 100vh;
-  background-color: #0D0A07;
+  background-color: var(--bg);
   color: #fff;
 }
 </style>
