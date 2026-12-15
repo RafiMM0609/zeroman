@@ -85,3 +85,22 @@ main .contact-form :is(input,textarea,select) { background: var(--surface-inset)
 main #portfolio-filter .filter-tab.active { background: #ffa263; color: var(--bg); }
 main #portfolio-filter .filter-tab.active .filter-count { color: inherit; }
 footer { background: #090a1d; }
+.kopi-button { width: 40px; height: 40px; background: #fdab73; border-radius: 10px; border: none; padding: 2px; cursor: pointer; margin-right: 8px; }
+.kopi-button:hover { background: #ffd2aa; }
+@media(max-width: 968px) {
+  .kopi-button { margin-left: auto; }
+  .open-terminal { margin-left: 0; }
+}
+@media(max-width: 400px) {
+  #main-nav { padding-inline: 12px; }
+  .nav-logo { min-width: 119px; }
+}
+@media(min-width: 969px) and (max-width: 1140px) {
+  .nav-center { gap: 12px; }
+  .nav-link { font-size: 14px; }
+  .nav-right { gap: 8px; }
+  .nav-cta { padding-inline: 10px; }
+}
+@media(max-width: 968px) {
+  .nav-menu:not(.is-open) { transition: none; }
+}

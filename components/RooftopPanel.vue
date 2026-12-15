@@ -2,10 +2,11 @@
   <dialog ref="windowEl" aria-labelledby="window-title" @close="panel = null" @click.self="close">
     <div class="window-body">
       <header>
-        <strong id="window-title">{{ panel === 'game' ? '🐾  Rooftop Pairs' : '>_  zeroman@rooftop' }}</strong>
+        <strong id="window-title">{{ panel === 'journal' ? (id ? 'Jurnal Kopi' : 'Kopi’s journal') : panel === 'game' ? '🐾  Rooftop Pairs' : '>_  zeroman@rooftop' }}</strong>
         <button :aria-label="id ? 'Tutup' : 'Close'" @click="close">×</button>
       </header>
       <CatPairs v-if="panel === 'game'" />
+      <VillageJournal v-else-if="panel === 'journal'" @leave="close" @sound="toggleSound" />
       <div v-else class="terminal">
         <div ref="log" role="log" tabindex="0" class="output">
           <div>{{ id ? 'Ketik perintah atau pilih di bawah.' : 'Type a command or pick one below.' }}</div>
@@ -36,12 +37,14 @@ import portfolio from '~/public/data/portfolio.json'
 const panel = useState('rooftop-panel', () => null)
 const { lang, translate } = useLanguage()
 const id = computed(() => lang.value === 'id')
+const { toggleSound } = useVillageSound()
 const windowEl = ref()
 const field = ref()
 const log = ref()
 const input = ref('')
 const entries = ref([])
-const commands = ['whoami', 'skills', 'projects', 'contact', 'cat', 'help', 'clear']
+const visitor = useState('village-visitor', () => false)
+const commands = ['whoami', 'skills', 'projects', 'contact', 'cat', 'kopi', 'help', 'clear']
 const history = []
 let cursor = 0
 const close = () => windowEl.value?.close()
@@ -51,7 +54,7 @@ watch(panel, async value => {
   await nextTick()
   if (!windowEl.value.open) windowEl.value.showModal()
   if (value === 'terminal') field.value.focus()
-  else windowEl.value.querySelector('.deck button')?.focus()
+  else windowEl.value.querySelector('.deck button, .journal button')?.focus()
 })
 const route = useRoute()
 watch(() => route.fullPath, close)
@@ -83,6 +86,15 @@ async function run(raw) {
     case 'contact':
       entry.links.push({ to: '/contact', label: id.value ? 'Hubungi saya' : 'Get in touch' })
       break
+    case 'ufo':
+      visitor.value = !visitor.value
+      close()
+      await navigateTo('/')
+      window.scrollTo(0, 0)
+      return
+    case 'kopi':
+      panel.value = 'journal'
+      return
     case 'cat':
       panel.value = 'game'
       return

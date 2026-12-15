@@ -43,6 +43,7 @@ const deck = ref([])
 const found = ref([])
 const picks = ref([])
 const moves = ref(0)
+const { memory } = useVillage()
 const best = ref(0)
 const won = computed(() => found.value.length === icons.length)
 const visible = i => picks.value.includes(i) || found.value.includes(deck.value[i])
@@ -73,6 +74,7 @@ function flip(i) {
   }
   found.value.push(deck.value[i])
   picks.value = []
+  if (won.value) memory.value.won = true
   if (won.value && (!best.value || moves.value < best.value)) {
     best.value = moves.value
     try { localStorage.setItem(storageKey, String(best.value)) } catch {}

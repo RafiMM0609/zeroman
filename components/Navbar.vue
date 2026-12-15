@@ -6,6 +6,9 @@
         <span class="logo-zero">{{ textZero }}</span><span class="logo-man">{{ textMan }}</span><span class="logo-cursor" aria-hidden="true"></span>
       </NuxtLink>
       
+      <button class="kopi-button" :aria-label="lang === 'id' ? 'Jurnal Kopi' : 'Kopi’s journal'" @click="closeMobileMenu(); panel = 'journal'">
+        <KopiSprite pose="sit" />
+      </button>
       <button class="open-terminal" aria-label="Terminal" title="Terminal" @click="closeMobileMenu(); panel = 'terminal'">&gt;_</button>
       <button
         class="hamburger-btn" 
@@ -79,6 +82,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useLanguage } from '~/composables/useLanguage'
 
 const { lang, setLang } = useLanguage()
+useVillageClock()
 const route = useRoute()
 const panel = useState('rooftop-panel', () => null)
 

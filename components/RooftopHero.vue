@@ -1,19 +1,11 @@
 <template>
-  <section class="rooftop" :class="weather">
+  <section class="rooftop" :class="[weather, phase, { light }]">
     <div class="sky">
       <div class="scene">
-        <img src="/images/rooftop.webp" width="1774" height="887" alt="" fetchpriority="high">
-        <button class="cat" :aria-label="id ? 'Main dengan kucing' : 'Play with the cat'" @click="panel = 'game'">
-          <span>♥</span>
-        </button>
-      </div>
-      <div class="particles" aria-hidden="true">
-        <i v-for="n in 64" :key="n" :style="{
-          left: (n * 37 % 101) + '%',
-          top: (n * 71 % 97) + '%',
-          animationDelay: -(n % 13) * 0.47 + 's',
-          '--speed': 0.7 + (n % 7) / 10
-        }" />
+        <img class="town" src="/images/world/kampung.webp" width="1254" height="1254" alt="" fetchpriority="high">
+        <VillageSky />
+        <RooftopCoder />
+        <RooftopCat />
       </div>
     </div>
     <div class="container intro">
@@ -36,6 +28,9 @@
         GitHub ↗
       </a>
       <div class="weather" role="group" :aria-label="id ? 'Cuaca' : 'Weather'">
+        <button class="settings" :title="id ? 'Jurnal, waktu & suara' : 'Journal, time & sound'" :aria-label="id ? 'Jurnal, waktu & suara' : 'Journal, time & sound'" @click="panel = 'journal'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+        </button>
         <button v-for="option in options" :key="option.key" :aria-pressed="weather === option.key"
           :title="id ? option.id : option.en" :aria-label="id ? option.id : option.en"
           @click="weather = option.key">
@@ -53,8 +48,7 @@ import { profile } from '~/public/data/portfolio.json'
 
 const { lang } = useLanguage()
 const id = computed(() => lang.value === 'id')
-const panel = useState('rooftop-panel', () => null)
-const weather = ref('clear')
+const { weather, phase, light, panel } = useVillage()
 const options = [
   { key: 'clear', en: 'Clear', id: 'Cerah', path: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5' },
   { key: 'rain', en: 'Rain', id: 'Hujan', path: 'M5 15a5 5 0 0 1 1-9 6 6 0 0 1 11 2 4 4 0 0 1 2 7M9 14l-2 5m7-5-3 8m7-5-1 3' },
@@ -72,29 +66,23 @@ const options = [
   padding: 75px 0 110px;
   background: #03041b;
 }
-.sky, .particles, .sky::after { position: absolute; inset: 0; overflow: hidden; }
-.sky { container-type: size; --anchor: 73%; }
-.scene { position: absolute; width: max(100%, 200cqh); aspect-ratio: 2; top: 50%; left: var(--anchor); transform: translate(calc(-1 * var(--anchor)), -50%); }
-.sky::after,.particles,.intro { pointer-events: none; }
-.intro a { pointer-events: auto; }
-button.cat { position: absolute; left: 88.2%; top: 72%; transform: translate(-50%,-50%); width: 6%; min-width: 44px; height: 17%; border-radius: 12px; background: transparent; }
-.cat span { position: absolute; bottom: 100%; color: #ff849f; font: bold 18px monospace; text-shadow: 0 2px 4px #130d32; animation: float-heart 2s ease-in-out infinite; }
-.cat:is(:hover,:focus-visible) span { color: white; font-size: 24px; }
-@keyframes float-heart { 50% { transform: translateY(-5px); } }
-.sky img { width: 100%; height: 100%; object-fit: cover; object-position: 73% center; transition: filter .8s; }
-.sky::after {
-  content: '';
-  background: linear-gradient(90deg,#06071b 0%,#06071bea 26%,transparent 60%),
-              linear-gradient(transparent 78%,#06071b);
+.sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.scene { position: absolute; width: max(64%,100cqh); height: 100%; right: 0; top: 0; }
+.town { display: block; width: 100%; height: 100%; transition: filter 1.2s; }
+.scene::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,#17143e60,transparent 35%); }
+.night .town { filter: hue-rotate(-48deg) brightness(.55) saturate(.87); }
+.night .scene::before { background: linear-gradient(#0b104b7a, #1729734a 53%,transparent 80%); }
+.day .town { filter: brightness(1.13) saturate(.9); }
+.day .scene::before { background: linear-gradient(#3289dcdd,#82daff70 36%,transparent 58%); }
+.dawn .town { filter: hue-rotate(16deg) brightness(1.04); }
+.rooftop:is(.cloud,.rain,.snow) .town { filter: hue-rotate(-40deg) saturate(.5) brightness(.76); }
+.rooftop.night:is(.cloud,.rain,.snow) .town { filter: hue-rotate(-65deg) saturate(.65) brightness(.48); }
+.sky::after { content: ''; position:absolute; inset:0; z-index: 2; pointer-events:none;
+  background: linear-gradient(90deg,#06071b 0%,#06071b 36%,#06071bba 44%,transparent 65%),linear-gradient(transparent 79%,#06071b 100%);
 }
-.rain img { filter: hue-rotate(-40deg) saturate(.62) brightness(.73); }
-.snow img { filter: hue-rotate(-95deg) saturate(.58); }
-.particles i { position: absolute; width: 3px; height: 3px; background: white; }
-.clear i { background: #ffd59c; animation: flicker calc(4s * var(--speed)) infinite; }
-.rain i { height: 25px; opacity: .45; width: 1px; animation: fall calc(.85s * var(--speed)) linear infinite; }
-.snow i { animation: fall calc(8s * var(--speed)) linear infinite; }
-@keyframes flicker { 0%,100% { opacity: 0; } 50% { opacity: .85; transform: translateY(-18px); } }
-@keyframes fall { from { transform: translate(8vw,-100vh); } to { transform: translate(-8vw,100vh); } }
+.intro { pointer-events: none; }
+.light .town { transition: none; }
+.intro a { pointer-events: auto; }
 .container { width: 100%; }
 a { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .availability { font: 500 13px var(--font-mono); color: #dfdfea; }
@@ -110,16 +98,14 @@ h1 span,.role span,.horizon a:hover { color: var(--accent-primary); }
 .actions a:hover { transform: translateY(-3px); }
 .horizon { position: absolute; bottom: 28px; inset-inline: 0; display: flex; justify-content: space-between; align-items: center; }
 .horizon a { font-size: 15px; color: #d2d2e4; }
-svg { width: 21px; height: 21px; }
+.horizon svg { width: 21px; height: 21px; }
 .weather { display: flex; padding: 4px; border-radius: 30px; border: 1px solid #ffffff38; background: #08091cdb; }
-button { display: grid; place-items: center; border: 0; width: 42px; height: 40px; border-radius: 24px; cursor: pointer; background: transparent; color: #eee; }
-button:hover { background: #ffffff20; }
-button[aria-pressed=true] { color: #181020; background: var(--accent-primary); }
+.weather button { display: grid; place-items: center; border: 0; width: 42px; height: 40px; border-radius: 24px; cursor: pointer; background: transparent; color: #eee; }
+.weather button:hover { background: #ffffff20; }
+.weather button[aria-pressed=true] { color: #181020; background: var(--accent-primary); }
 @media (min-width: 761px) and (max-width: 1120px) {
-  .sky::after {
-    background: linear-gradient(90deg,#06071b 0%,#06071bd9 36%,transparent 68%),
-                linear-gradient(transparent 78%,#06071b);
-  }
+  .sky::after { background: linear-gradient(90deg,#06071b 0%,#06071be8 34%,transparent 68%),linear-gradient(transparent 78%,#06071b); }
+  .scene { right: -3%; }
   h1 { font-size: 5.8vw; }
   .pitch { max-width: 43vw; font-size: 17px; }
 }
@@ -127,20 +113,22 @@ button[aria-pressed=true] { color: #181020; background: var(--accent-primary); }
   .sky { max-width: 1756px; margin: auto; mask-image: linear-gradient(90deg,black 90%,transparent); }
 }
 @media (max-width: 760px) {
-  .rooftop { padding: 42px 0 min(83vw,435px); }
+  .rooftop { padding: 42px 0 min(90vw,475px); }
   .container { padding-inline: 6vw; }
   .sky { top: auto; height: min(101vw,530px); }
-  .sky { --anchor: 96%; }
-  .sky::after { background: linear-gradient(#06071b,transparent 32%,transparent 74%,#06071b); }
+  .scene { width: 100%; }
+  .sky::after { background: linear-gradient(#06071b,transparent 25%,transparent 76%,#06071b); }
   h1 { font-size: clamp(36px,10.5vw,68px); margin: 17px 0 6px; }
   .role { font-size: clamp(17px,5vw,25px); }
   .pitch { max-width: 480px; font-size: 16px; margin: 12px 0 22px; }
   .actions a { font-size: 14px; padding: 10px 14px; gap: 7px; }
   .actions { gap: 8px; }
-  .horizon { bottom: 12px; }
+  .horizon { bottom: 6px; }
+  .horizon a { gap: 6px; font-size: 14px; }
+  .weather button { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat span, .particles i { animation: none; }
+
   .sky img, .actions a { transition: none; }
 }
 </style>
