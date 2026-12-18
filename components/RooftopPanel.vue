@@ -52,8 +52,9 @@ const close = () => windowEl.value?.close()
 watch(panel, async value => {
   if (!value) return
   await nextTick()
+  if (!windowEl.value) return
   if (!windowEl.value.open) windowEl.value.showModal()
-  if (value === 'terminal') field.value.focus()
+  if (value === 'terminal') field.value?.focus()
   else windowEl.value.querySelector('.deck button, .journal button')?.focus()
 })
 const route = useRoute()
@@ -109,8 +110,8 @@ async function run(raw) {
   }
   if (command !== 'clear') entries.value = [...entries.value.slice(-29), entry]
   await nextTick()
-  field.value.focus()
-  log.value.scrollTop = log.value.lastElementChild.offsetTop
+  field.value?.focus()
+  if (log.value?.lastElementChild) log.value.scrollTop = log.value.lastElementChild.offsetTop
 }
 </script>
 

@@ -59,7 +59,7 @@ function curious(e) {
   rest(4)
 }
 function stroke(e) {
-  if (e.pointerType !== 'mouse' || Math.abs(e.movementX) < 1 || Date.now() - lastStroke < 2400) return
+  if (e.pointerType !== 'mouse' || mood.value === 'walk' || Math.abs(e.movementX) < 1 || Date.now() - lastStroke < 2400) return
   lastStroke = Date.now()
   pet()
 }
@@ -69,9 +69,10 @@ function play() {
 }
 watch(action, value => {
   if (!value || !import.meta.client) return
-  mood.value = value
   energy = Math.min(10, energy + 2)
   action.value = ''
+  if (mood.value === 'walk') return
+  mood.value = value
   rest(4)
 }, { immediate: true })
 watch(wet, () => move(!wet.value ? 74 : 86))
@@ -81,7 +82,8 @@ function wink() {
 }
 function follow(event) {
   if (light.value || offscreen || wet.value || memory.value.trust < 5 || mood.value === 'walk' || event.pointerType !== 'mouse') return
-  const rect = cat.value.parentElement.getBoundingClientRect()
+  const rect = cat.value?.parentElement?.getBoundingClientRect()
+  if (!rect) return
   const target = (event.clientX - rect.x) * 100 / rect.width
   if (target < 67 || target > 86 || Math.abs(event.clientY - rect.y - rect.height*.73) > 65) return
   if (Math.abs(target-x.value) > 7) move(target)

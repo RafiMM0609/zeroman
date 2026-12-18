@@ -1,5 +1,5 @@
 <template>
-  <section class="rooftop" :class="[weather, phase, { light }]">
+  <section class="rooftop" :class="[weather, phase, { light, instant: !ready }]">
     <div class="sky">
       <div class="scene">
         <img class="town" src="/images/world/kampung.webp" width="1254" height="1254" alt="" fetchpriority="high">
@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="container horizon">
-      <a :href="profile.github" aria-label="GitHub">
+      <a :href="profile.github" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0C17.4 4.9 18.4 5.2 18.4 5.2c.6 1.6.2 2.8.1 3.1.7.9 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg>
         GitHub ↗
       </a>
@@ -48,7 +48,7 @@ import { profile } from '~/public/data/portfolio.json'
 
 const { lang } = useLanguage()
 const id = computed(() => lang.value === 'id')
-const { weather, phase, light, panel } = useVillage()
+const { weather, phase, light, ready, panel } = useVillage()
 const options = [
   { key: 'clear', en: 'Clear', id: 'Cerah', path: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5' },
   { key: 'rain', en: 'Rain', id: 'Hujan', path: 'M5 15a5 5 0 0 1 1-9 6 6 0 0 1 11 2 4 4 0 0 1 2 7M9 14l-2 5m7-5-3 8m7-5-1 3' },
@@ -81,7 +81,7 @@ const options = [
   background: linear-gradient(90deg,#06071b 0%,#06071b 36%,#06071bba 44%,transparent 65%),linear-gradient(transparent 79%,#06071b 100%);
 }
 .intro { pointer-events: none; }
-.light .town { transition: none; }
+.light .town, .instant .town { transition: none; }
 .intro a { pointer-events: auto; }
 .container { width: 100%; }
 a { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
@@ -128,7 +128,6 @@ h1 span,.role span,.horizon a:hover { color: var(--accent-primary); }
   .weather button { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-
   .sky img, .actions a { transition: none; }
 }
 </style>

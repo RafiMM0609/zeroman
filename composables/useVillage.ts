@@ -24,6 +24,7 @@ export const useVillage = () => {
   const weather = useState('village-weather', () => 'clear')
   const sound = useState('village-audio', () => false)
   const light = useState('village-light', () => false)
+  const ready = useState('village-ready', () => false)
   const memory = useState('kopi-memory', () => ({
     visits: [] as string[], trust: 0, fed: 0, won: false, lastDay: '', days: 0, meteor: false
   }))
@@ -33,12 +34,12 @@ export const useVillage = () => {
     memory.value.trust = Math.min(10, memory.value.trust + 1)
     action.value = 'happy'
   }
-  return { panel, hour, time, preview, phase, weather, sound, light, memory, place, action, pet }
+  return { panel, hour, time, preview, phase, weather, sound, light, ready, memory, place, action, pet }
 }
 
 // One clock and persistence watcher per active navigation bar.
 export function useVillageClock() {
-  const { hour, memory, place, light } = useVillage()
+  const { hour, memory, place, light, ready } = useVillage()
   let timer: ReturnType<typeof setInterval>
   const key = 'zeroman-village-1'
   const tick = () => {
@@ -62,12 +63,30 @@ export function useVillageClock() {
   onMounted(() => {
     try {
       const data = JSON.parse(localStorage.getItem(key) || 'null')
-      if (Array.isArray(data?.visits)) Object.assign(memory.value, data)
+      if (data && typeof data === 'object') {
+        const validSlugs = new Set(places.map(([slug]) => slug))
+        if (Array.isArray(data.visits)) {
+          memory.value.visits = [...new Set(data.visits.filter((v: unknown): v is string => typeof v === 'string' && validSlugs.has(v)))]
+        }
+        if (typeof data.trust === 'number' && Number.isFinite(data.trust)) {
+          memory.value.trust = Math.max(0, Math.min(10, Math.floor(data.trust)))
+        }
+        if (typeof data.fed === 'number' && Number.isFinite(data.fed) && data.fed >= 0) {
+          memory.value.fed = data.fed
+        }
+        if (typeof data.won === 'boolean') memory.value.won = data.won
+        if (typeof data.lastDay === 'string') memory.value.lastDay = data.lastDay
+        if (typeof data.days === 'number' && Number.isFinite(data.days) && data.days >= 0) {
+          memory.value.days = Math.floor(data.days)
+        }
+        if (typeof data.meteor === 'boolean') memory.value.meteor = data.meteor
+      }
       if (localStorage.getItem('zeroman-pairs-best')) memory.value.won = true
     } catch {}
     light.value = matchMedia('(prefers-reduced-motion: reduce)').matches
     tick()
     visit()
+    requestAnimationFrame(() => { ready.value = true })
     timer = setInterval(tick, 30000)
   })
   onUnmounted(() => clearInterval(timer))

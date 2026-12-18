@@ -35,28 +35,43 @@ export function useVillageSound() {
   }
   const stop = () => {
     clearTimeout(timer)
-    void audio?.close()
+    const ctx = audio
+    const gain = volume
     audio = undefined
     sound.value = false
+    if (!ctx) return
+    try {
+      gain?.gain.setTargetAtTime(0, ctx.currentTime, 0.025)
+      setTimeout(() => { void ctx.close() }, 90)
+    } catch {
+      void ctx.close()
+    }
   }
   function toggleSound() {
     if (audio) return stop()
-    if (!window.AudioContext) return
-    audio = new AudioContext()
-    const buffer = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate)
-    const data = buffer.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    const source = audio.createBufferSource()
-    source.buffer = buffer
-    source.loop = true
-    filter = audio.createBiquadFilter()
-    volume = audio.createGain()
-    volume.gain.value = 0
-    source.connect(filter).connect(volume).connect(audio.destination)
-    tune()
-    source.start()
-    sound.value = true
-    call()
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    try {
+      const ctx = new AudioCtx()
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      source.loop = true
+      filter = ctx.createBiquadFilter()
+      volume = ctx.createGain()
+      volume.gain.value = 0
+      source.connect(filter).connect(volume).connect(ctx.destination)
+      audio = ctx
+      tune()
+      source.start()
+      void ctx.resume()
+      sound.value = true
+      call()
+    } catch {
+      stop()
+    }
   }
   const visibility = () => document.hidden ? audio?.suspend() : audio?.resume()
   onMounted(() => document.addEventListener('visibilitychange', visibility))

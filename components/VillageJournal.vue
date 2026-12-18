@@ -77,10 +77,22 @@ function feed() {
   line.value = id.value ? 'Nyam! Makasih ikannya.' : 'Yum! Thanks for the fish.'
 }
 let active = true
-const controller = new AbortController()
-onBeforeUnmount(() => { active = false; controller.abort() })
+let controller
+onBeforeUnmount(() => { active = false; controller?.abort() })
+const weatherLabels = {
+  clear: ['Clear', 'Cerah'],
+  cloud: ['Cloudy', 'Berawan'],
+  rain: ['Rain', 'Hujan'],
+  snow: ['Snow', 'Salju']
+}
 async function localWeather() {
+  if (!navigator.geolocation) {
+    status.value = id.value ? 'Geolokasi tidak didukung browser ini. Pilih manual di atap.' : 'Geolocation is not supported here. Choose manually on the rooftop.'
+    return
+  }
   loading.value = true
+  controller?.abort()
+  controller = new AbortController()
   try {
     const { coords } = await new Promise((resolve, reject) =>
       navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 }))
@@ -89,9 +101,12 @@ async function localWeather() {
     const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params, { signal: controller.signal })
     const code = (await response.json()).current?.weather_code
     if (!response.ok || !Number.isFinite(code)) throw new Error()
-    weather.value = [71,73,75,77,85,86].includes(code) ? 'snow' : code >= 51 ? 'rain' : code >= 2 ? 'cloud' : 'clear'
-    status.value = id.value ? 'Cuaca diterapkan di atap rumah.' : 'Weather applied to the rooftop.'
+    const detected = [71,73,75,77,85,86].includes(code) ? 'snow' : code >= 51 ? 'rain' : code >= 2 ? 'cloud' : 'clear'
+    weather.value = detected
+    const label = weatherLabels[detected][id.value ? 1 : 0]
+    status.value = id.value ? `Cuaca diterapkan di atap rumah: ${label}.` : `Weather applied to the rooftop: ${label}.`
   } catch {
+    if (!active) return
     status.value = id.value ? 'Cuaca tidak tersedia. Pilih manual di atap.' : 'Weather unavailable. Choose manually on the rooftop.'
   } finally { loading.value = false }
 }
